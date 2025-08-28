@@ -1,0 +1,56 @@
+// API base const API_URL = "http://localhost:3000/api/productos"; // Elementos
+del DOM const form = document.getElementById("formPersona"); const idProducto =
+document.getElementById("id_producto"); const nombre =
+document.getElementById("nombre"); const descripcion =
+document.getElementById("descripcion"); const categoria =
+document.getElementById("categoria"); const entradas =
+document.getElementById("entradas"); const salidas =
+document.getElementById("salidas"); const stock =
+document.getElementById("stock"); const precio =
+document.getElementById("precio"); const imagen =
+document.getElementById("imagen"); const previewImagen =
+document.getElementById("previewImagen"); const btnCancelar =
+document.getElementById("btnCancelar"); const contenedorCards =
+document.getElementById("contenedorCards"); const templateCard =
+document.getElementById("templateCard").content; // Cargar productos al iniciar
+document.addEventListener("DOMContentLoaded", cargarProductos); // Previsualizar
+imagen imagen.addEventListener("change", () => { const file = imagen.files[0];
+if (file) { const reader = new FileReader(); reader.onload = (e) => {
+previewImagen.src = e.target.result; previewImagen.style.display = "block"; };
+reader.readAsDataURL(file); } }); // Guardar o actualizar producto
+form.addEventListener("submit", async (e) => { e.preventDefault(); const
+producto = { nombre: nombre.value, descripcion: descripcion.value, categoria:
+categoria.value, entradas: parseInt(entradas.value), salidas:
+parseInt(salidas.value), stock: parseInt(stock.value), precio:
+parseFloat(precio.value), imagen: previewImagen.src || "" // Guardar como base64
+temporal }; try { if (idProducto.value) { // Editar producto await
+fetch(`${API_URL}/${idProducto.value}`, { method: "PUT", headers: {
+"Content-Type": "application/json" }, body: JSON.stringify(producto) }); } else
+{ // Crear producto await fetch(API_URL, { method: "POST", headers: {
+"Content-Type": "application/json" }, body: JSON.stringify(producto) }); }
+resetForm(); cargarProductos(); } catch (error) { console.error("Error al
+guardar producto:", error); } }); // Cancelar edición
+btnCancelar.addEventListener("click", (e) => { e.preventDefault(); resetForm();
+}); // Cargar productos async function cargarProductos() {
+contenedorCards.innerHTML = ""; try { const res = await fetch(API_URL); const
+productos = await res.json(); productos.forEach((producto) => { const card =
+templateCard.cloneNode(true); card.querySelector(".imagen-productos").src =
+producto.imagen || "https://via.placeholder.com/250x150";
+card.querySelector(".nombre-productos").textContent = producto.nombre;
+card.querySelector(".descripcion-productos").textContent = producto.descripcion;
+card.querySelector(".stock-productos").textContent = "Stock: " + producto.stock;
+card.querySelector(".precio-productos").textContent = "Precio: $" +
+producto.precio.toFixed(2); // Botón Editar
+card.querySelector(".btn-editar").addEventListener("click", () => {
+idProducto.value = producto.id_producto; nombre.value = producto.nombre;
+descripcion.value = producto.descripcion; categoria.value = producto.categoria;
+entradas.value = producto.entradas; salidas.value = producto.salidas;
+stock.value = producto.stock; precio.value = producto.precio; previewImagen.src
+= producto.imagen; previewImagen.style.display = "block"; }); // Botón Eliminar
+card.querySelector(".btn-eliminar").addEventListener("click", async () => { if
+(confirm("¿Seguro que deseas eliminar este producto?")) { await
+fetch(`${API_URL}/${producto.id_producto}`, { method: "DELETE" });
+cargarProductos(); } }); contenedorCards.appendChild(card); }); } catch (error)
+{ console.error("Error al cargar productos:", error); } } // Resetear formulario
+function resetForm() { idProducto.value = ""; form.reset(); previewImagen.src =
+""; previewImagen.style.display = "none"; }
